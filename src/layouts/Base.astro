@@ -67,7 +67,7 @@ const pages = [['/features', 'Features'], ['/install', 'Install'], ['/changelog'
       <details class="menu">
         <summary aria-label="Menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-            <path class="bars" d="M4 8h16M4 16h16" /><path class="close" d="M6 6l12 12M18 6L6 18" />
+            <path class="top" d="M4 8h16" /><path class="bottom" d="M4 16h16" />
           </svg>
         </summary>
         <nav aria-label="Main">
@@ -88,13 +88,12 @@ const pages = [['/features', 'Features'], ['/install', 'Install'], ['/changelog'
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
     </script>
     <footer class="wrap">
-      <span>Eddy is open source under Apache 2.0.</span>
+      <span>Eddy is <a href="https://github.com/arcbaseproject/Eddy" class="inline">open source</a> under Apache 2.0.</span>
       <nav>
         <a href="/install" class="link">Install</a>
         <a href="/changelog" class="link">Changelog</a>
         <a href="/privacy" class="link">Privacy</a>
         <a href="/terms" class="link">Terms</a>
-        <a href="https://github.com/arcbaseproject/Eddy" class="link">Source</a>
       </nav>
     </footer>
   </body>
@@ -220,6 +219,8 @@ const pages = [['/features', 'Features'], ['/install', 'Install'], ['/changelog'
   /* Same layout as docs/banner.png: name on top, "Open Beta" tucked under its right edge. */
   .wordmark { display: flex; flex-direction: column; align-items: flex-end; font-size: 23px; font-weight: 600; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
   .wordmark small { margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  .inline { color: inherit; text-underline-offset: 3px; }
+  @media (hover: hover) { .inline:hover { color: var(--ink); } }
   footer { padding-block: 36px max(36px, env(safe-area-inset-bottom)); margin-top: 96px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; flex-wrap: wrap; }
   /* Below 760px the links move into a menu that drops down under the header. */
   .menu { display: none; }
@@ -229,8 +230,12 @@ const pages = [['/features', 'Features'], ['/install', 'Install'], ['/changelog'
   }
   .menu summary::-webkit-details-marker { display: none; }
   .menu[data-pointer] summary { outline: none; }
-  .menu .close, .menu[open] .bars { display: none; }
-  .menu[open] .close { display: inline; }
+  /* The two bars slide to the middle and cross into an X. */
+  .menu path { transform-box: fill-box; transform-origin: center; transition: transform .35s cubic-bezier(.2, 1.3, .4, 1); }
+  .menu[open] .top { transform: translateY(4px) rotate(45deg); }
+  .menu[open] .bottom { transform: translateY(-4px) rotate(-45deg); }
+  .menu summary { transition: scale .15s; }
+  .menu summary:active { scale: .9; }
   .menu nav {
     position: absolute; z-index: 10; top: calc(100% - 4px); left: 24px; right: 24px;
     display: flex; flex-direction: column; padding: 8px;
@@ -240,11 +245,9 @@ const pages = [['/features', 'Features'], ['/install', 'Install'], ['/changelog'
   .menu .link[aria-current='page'] { background: var(--bg); }
   .menu .btn { margin-top: 8px; }
   /* The menu springs out of its button, like the app's sheets. */
-  .menu svg { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
-  .menu[open] svg { transform: rotate(90deg); }
   .menu[open] nav { transform-origin: top right; animation: pop .28s cubic-bezier(.2, 1.3, .4, 1); }
   @keyframes pop { from { opacity: 0; transform: scale(.9) translateY(-8px); } }
-  @media (prefers-reduced-motion: reduce) { .menu svg, .menu[open] nav { transition: none; animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .menu path, .menu summary, .menu[open] nav { transition: none; animation: none; } }
   @media (max-width: 760px) {
     /* The header is its own stacking context (view-transition-name), so it sits above the page for the menu to show. */
     .nav { position: relative; z-index: 10; gap: 10px; }
@@ -261,8 +264,10 @@ const pages = [['/features', 'Features'], ['/install', 'Install'], ['/changelog'
     .wrap { padding: 0 18px; }
     .nav { height: 64px; }
     .menu nav { left: 18px; right: 18px; }
-    footer { margin-top: 72px; flex-direction: column; align-items: flex-start; gap: 8px; }
-    footer nav { margin-left: -4px; gap: 0 20px; flex-wrap: wrap; }
+    /* Links first, licence underneath as small print. */
+    footer { margin-top: 72px; flex-direction: column; align-items: flex-start; gap: 4px; }
+    footer nav { order: -1; margin-left: -4px; gap: 0 16px; flex-wrap: wrap; }
+    footer > span { font-size: 14px; }
   }
   /* Narrowest phones: Download moves into the menu so the name and menu button fit. */
   @media (max-width: 380px) {
